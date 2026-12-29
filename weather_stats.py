@@ -154,6 +154,7 @@ def calculate_stats(data: Dict[str, Any], field_name: str) -> Tuple[Optional[flo
     pos_prob = len([x for x in values if x > 0.]) / len(values)
     return float(median), float(iqr), pos_prob
 
+
 def main():
     parser = argparse.ArgumentParser(description="Query historical hourly weather data from RMI Belgium.")
     parser.add_argument("date", help="Date in YYYY-MM-DD or MM-DD format (year is ignored for stats)")
