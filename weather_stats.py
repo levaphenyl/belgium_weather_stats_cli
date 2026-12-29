@@ -1,8 +1,8 @@
 import argparse
+import datetime
 import logging
 import sys
-from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 import requests
@@ -94,7 +94,7 @@ def fetch_weather_data(station_code: int, month: int, day: int) -> Dict[str, Any
     """
     all_features = []
     # Query year by year since month() and day() functions are not supported by the WFS
-    current_year = datetime.now().year
+    current_year = datetime.datetime.now().year
     for year in range(current_year - 10, current_year + 1):
         start_time = f"{year}-{month:02d}-{day:02d}T00:00:00Z"
         end_time = f"{year}-{month:02d}-{day:02d}T23:59:59Z"
@@ -166,7 +166,7 @@ def main():
     try:
         date_split = args.date.split('-')
         if len(date_split) == 3:
-            dt = datetime.strptime(args.date, "%Y-%m-%d")
+            dt = datetime.datetime.strptime(args.date, "%Y-%m-%d")
             month, day = dt.month, dt.day
         else:
             month, day = [int(x) for x in date_split]
@@ -193,7 +193,8 @@ def main():
     logger.info(f"Nearest station: {station['name']} (Code: {station['code']}) at {distance:.2f} km")
 
     # 3. Fetch data for all years
-    logger.info(f"Fetching data for month {month}, day {day} across the past 10 years...")
+    display_date = datetime.date(datetime.date.today().year, month, day)
+    logger.info(f"Fetching data for {display_date:%B %e} across the past 10 years...")
     weather_data = fetch_weather_data(station['code'], month, day)
     if not weather_data["features"]:
         logger.error(f"No data found for station {station['name']} on {month:02d}-{day:02d}")
@@ -207,7 +208,7 @@ def main():
         "sun_duration": "Sunshine Duration (min)"
     }
 
-    print(f"\nStats for {month:02d}-{day:02d} (all years) at station {station['name']}:")
+    print(f"\nStats for {display_date:%B %e} (all years) at station {station['name']}:")
     print("-" * 75)
     print(f"{'Parameter':<33} | {'Median':<10} | {'IQR':<10} | {'P(x > 0)':<10}")
     print("-" * 75)
