@@ -118,9 +118,6 @@ def fetch_weather_data(station_code: int, month: int, day: int) -> Dict[str, Any
         except requests.HTTPError as e:
             logger.warning(f"Failed to fetch weather data for {year}-{month:02d}-{day:02d}: {e}")
             continue
-        except Exception as e:
-            logger.warning(f"An error occurred for {year}-{month:02d}-{day:02d}: {e}")
-            continue
 
     return {"type": "FeatureCollection", "features": all_features}
 
